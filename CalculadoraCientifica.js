@@ -6,19 +6,23 @@ function clearDisplay() {
 }
 
 function appendChar(char) {
+    if (displayValue === 'Error') displayValue = '';
     displayValue += char;
     updateDisplay();
 }
 
 function calculate() {
+    if (displayValue === '') return;
     try {
-        const result = eval(displayValue);
-        displayValue = result;
-        updateDisplay();
+        const expression = displayValue
+            .replace(/sqrt\(/g, 'Math.sqrt(')
+            .replace(/\^/g, '**');
+        const result = Function('"use strict"; return (' + expression + ')')();
+        displayValue = Number.isFinite(result) ? String(result) : 'Error';
     } catch (error) {
         displayValue = 'Error';
-        updateDisplay();
     }
+    updateDisplay();
 }
 
 function updateDisplay() {
